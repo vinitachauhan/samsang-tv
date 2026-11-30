@@ -99,10 +99,11 @@ export default function AppRoutes() {
           <Route path="kids" element={<KidsZone />} />
           <Route path="live-tv" element={<LiveTV />} />
           <Route path="search" element={<Search />} />
-          <Route path="*" element={<NotFound />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
 
         <Route path="watch/:id" element={<Watch />} />
+        <Route path="watch/:id/:season/:episode" element={<Watch />} />
 
         <Route path="admin" element={<ProtectedRoute roles={['admin']}><ConfirmProvider><AdminLayout /></ConfirmProvider></ProtectedRoute>}>
           <Route index element={<AdminHome />} />

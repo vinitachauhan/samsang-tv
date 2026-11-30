@@ -5,6 +5,7 @@ import { seedIfEmpty } from './seed/seedContent.js';
 import { failInterruptedJobs } from './services/videoQueue.js';
 import { seedRbac } from './controllers/super/admins.controller.js';
 import { loadSettings } from './services/settings.service.js';
+import { startDailyEpisodes } from './services/dailyEpisodes.service.js';
 import app from './app.js';
 
 const server = app.listen(config.PORT, () => {
@@ -23,6 +24,7 @@ connectDB().then(async (ok) => {
   await failInterruptedJobs().catch(() => {});
   await seedRbac().catch((e) => console.error('[seed] rbac:', e.message));
   await loadSettings().catch((e) => console.error('[settings]', e.message));
+  startDailyEpisodes();
 });
 
 let shuttingDown = false;

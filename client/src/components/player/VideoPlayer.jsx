@@ -523,7 +523,7 @@ export default function VideoPlayer({
       {/* next episode card */}
       {countdown != null && next && (
         <div className="absolute bottom-24 right-4 z-20 w-72 rounded-xl bg-ink-900/95 p-4 shadow-2xl ring-1 ring-white/10">
-          <p className="text-xs text-slate-400">Agla episode {countdown}s me</p>
+          <p className="text-xs text-slate-400">Next episode in {countdown}s</p>
           <p className="mt-1 line-clamp-2 font-semibold text-white">{next.label}</p>
           <div className="mt-3 flex gap-2">
             <button type="button" onClick={() => { setCountdown(null); next.onPlay(); }} className="rounded-md bg-brand-500 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-600">Play now</button>
@@ -613,7 +613,7 @@ export default function VideoPlayer({
 
           <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
             {next && (
-              <button type="button" onClick={next.onPlay} aria-label="Next episode" title="Agla episode" className={`${btn} hidden sm:inline-flex`}><SkipForward size={22} /></button>
+              <button type="button" onClick={next.onPlay} aria-label="Next episode" title="Next episode" className={`${btn} hidden sm:inline-flex`}><SkipForward size={22} /></button>
             )}
             {downloadUrl && (
               <a href={downloadUrl} download aria-label="Download" title="Download (licence allows offline)" className={btn}><Download size={22} /></a>

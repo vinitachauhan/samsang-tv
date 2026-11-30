@@ -9,7 +9,7 @@ describe('browse', () => {
   test('movies list is paginated and hides unlisted titles', async () => {
     const r = await api().get('/api/movies?limit=5').expect(200);
     assert.equal(r.body.data.items.length, 5);
-    assert.equal(r.body.data.total, 20);
+    assert.equal(r.body.data.total, 22);
     const all = await api().get('/api/movies?limit=100');
     assert.ok(!all.body.data.items.some((t) => t.id === 'player-test'));
   });
@@ -55,12 +55,12 @@ describe('parental controls (server-side)', () => {
     const b = await makeUser();
     const kidOfA = (await api().post('/api/profiles').set(auth(a)).send({ name: 'Kid', type: 'kids', kidsAgeLimit: 3 })).body.data.profile.id;
     const r = await api().get('/api/movies?limit=100').set(auth(b, kidOfA));
-    assert.equal(r.body.data.total, 20);
+    assert.equal(r.body.data.total, 22);
   });
 
   test('?maxAge can lower but never raise the limit', async () => {
     assert.ok((await api().get('/api/movies?maxAge=7&limit=100')).body.data.items.every((t) => ['U', 'U/A 7+'].includes(t.age)));
-    assert.equal((await api().get('/api/movies?maxAge=99&limit=100')).body.data.total, 20);
+    assert.equal((await api().get('/api/movies?maxAge=99&limit=100')).body.data.total, 22);
   });
 });
 
@@ -92,5 +92,30 @@ describe('search', () => {
     await api().get('/api/search?q=sintel&record=1').set(auth(s, s.profileId));
     const h = await api().get('/api/search/history').set(auth(s, s.profileId));
     assert.deepEqual(h.body.data.items, ['sintel']);
+  });
+});
+
+describe('daily serials', () => {
+  test('one new episode per India day, created automatically and only once', async () => {
+    const { TVShow, Episode } = await import('../models/content.js');
+    const { ensureDailyEpisodes } = await import('../services/dailyEpisodes.service.js');
+    const show = await TVShow.create({
+      slug: 'daily-test-show', title: 'Daily Test Show', year: 2026, ageRating: 'U', license: 'Test', status: 'published',
+      daily: { from: new Date('2026-11-25T00:00:00+05:30'), durationMin: 20, videoKey: 'player-test' },
+    });
+    const count = () => Episode.countDocuments({ show: show._id });
+    const quiet = { log: () => {} };
+
+    await ensureDailyEpisodes({ now: new Date('2026-11-29T10:00:00+05:30'), ...quiet });
+    assert.equal(await count(), 5); // 25..29 Nov
+    await ensureDailyEpisodes({ now: new Date('2026-11-29T23:59:00+05:30'), ...quiet });
+    assert.equal(await count(), 5); // same day: nothing new, no duplicates
+    await ensureDailyEpisodes({ now: new Date('2026-11-30T00:01:00+05:30'), ...quiet });
+    assert.equal(await count(), 6); // just after midnight IST: episode 6
+
+    const last = await Episode.findOne({ show: show._id }).sort({ number: -1 }).lean();
+    assert.equal(last.number, 6);
+    assert.equal(last.durationMin, 20);
+    assert.equal(last.airDate.toISOString(), '2026-11-29T18:30:00.000Z'); // 30 Nov 00:00 IST
   });
 });

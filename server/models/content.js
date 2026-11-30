@@ -26,6 +26,14 @@ const titleFields = {
   license: { type: String, trim: true, maxlength: 200, required: true }, // every title must state its licence
   image: { type: String, default: '' }, // poster / thumbnail URL (Phase 7 uploads)
   banner: { type: String, default: '' },
+  channel: { type: String, trim: true, maxlength: 60, default: '' }, // channel / collection label, used by category filters
+  tags: [{ type: String, trim: true, maxlength: 60 }], // extra collection labels (a title can be in several)
+  trailerUrl: { type: String, trim: true, maxlength: 300, default: '' }, // official trailer on YouTube
+  watchOn: { // official service where the full title streams (shown as a link, nothing is re-hosted)
+    label: { type: String, trim: true, maxlength: 40, default: '' },
+    url: { type: String, trim: true, maxlength: 500, default: '' },
+  },
+  spotlight: { type: String, trim: true, maxlength: 40, default: '' }, // e.g. "Special Movie": shown first in the home banner with this label
   palette: { type: [hex], default: ['#1d6ff2', '#0b1222'] }, // generated artwork colours when no image
   featured: { type: Boolean, default: false, index: true },
   kids: { type: Boolean, default: false, index: true },
@@ -70,7 +78,16 @@ export const Movie = mongoose.model('Movie', movieSchema);
 
 // ---------------------------------------------------------------- TV Shows & Web Series
 // Same structure, separate collections (as in the spec).
-const showFields = { ...titleFields };
+const showFields = {
+  ...titleFields,
+  // Daily serial: one new episode per day in the latest season (services/dailyEpisodes.service.js)
+  daily: {
+    from: { type: Date, default: null }, // air date of episode 1
+    durationMin: { type: Number, min: 1, max: 600, default: 20 },
+    videoKey: { type: String, lowercase: true, default: null },
+    videoUrl: { type: String, default: null },
+  },
+};
 export const TVShow = mongoose.model('TVShow', withTitleHooks(new mongoose.Schema(showFields, { timestamps: true })));
 export const WebSeries = mongoose.model('WebSeries', withTitleHooks(new mongoose.Schema(showFields, { timestamps: true })));
 
@@ -99,6 +116,7 @@ const episodeSchema = new mongoose.Schema({
   ageRating: { type: String, enum: Object.keys(AGE_RATINGS), required: true },
   minAge: { type: Number, default: 13 },
   advisory: { type: Boolean, default: false }, // contains dated / sensitive content
+  airDate: { type: Date, default: null, index: true }, // daily serials
   thumbnail: { type: String, default: '' },
   videoKey: { type: String, lowercase: true, default: null },
   videoUrl: { type: String, default: null },

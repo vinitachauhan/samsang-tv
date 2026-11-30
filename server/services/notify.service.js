@@ -26,7 +26,7 @@ export function notifyNewEpisode(show, episode) {
     type: 'new-episode',
     title: `New episode: ${show.title}`,
     message: `S${episode.seasonNumber} E${episode.number} · ${episode.title}`,
-    link: `/watch/${show.slug}?s=${episode.seasonNumber}&e=${episode.number}`,
+    link: `/watch/${show.slug}/season-${episode.seasonNumber}/episode-${episode.number}`,
     minAge: Math.max(show.minAge ?? 0, episode.minAge ?? 0),
   }).catch((e) => console.error('[notify]', e.message));
 }

@@ -20,6 +20,9 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 
+# Local-only demo catalogue (never committed or deployed)
+server/seed/data/*.local.js
+
 # Local dev database
 server/.devdb/
 

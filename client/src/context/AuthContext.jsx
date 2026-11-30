@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { API_BASE_URL, getAccessToken, refreshSession, setAccessToken, setProfileHeader, setSessionExpiredHandler } from '../services/api';
 import { api } from '../services/api';
-import { mergeServerHistory, setProgressProfile, setProgressPusher } from '../utils/progressStore';
+import { mergeServerHistory, setProgressProfile, setProgressPusher, setProgressRemover } from '../utils/progressStore';
 import { authApi, profileApi } from '../services/authService';
 import { readJSON, writeJSON } from '../utils/storage';
 
@@ -18,6 +18,8 @@ setProgressPusher((body, { keepalive }) => {
     body: JSON.stringify(body),
   });
 });
+setProgressRemover((profileId, contentId) => (getAccessToken() ? api.delete('/watch-history', { params: { profileId, contentId } }) : Promise.resolve()));
+
 const ACTIVE_PROFILE_KEY = 'stv:activeProfile';
 
 export function AuthProvider({ children }) {

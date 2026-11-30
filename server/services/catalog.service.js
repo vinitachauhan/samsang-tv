@@ -1,5 +1,6 @@
 import { Category, Genre, Language } from '../models/taxonomy.js';
 import { Episode, LiveChannel, Season, TITLE_MODELS } from '../models/content.js';
+import { istDate, istDayStart } from './dailyEpisodes.service.js';
 import { cached } from '../utils/cache.js';
 
 const TYPES = Object.keys(TITLE_MODELS); // movie, tv, web-series
@@ -40,6 +41,10 @@ export function toSummary(doc, type, extra = {}) {
     palette: doc.palette,
     image: doc.image || null,
     banner: doc.banner || null,
+    channel: doc.channel || null,
+    spotlight: doc.spotlight || null,
+    trailerUrl: doc.trailerUrl || null,
+    watchOn: doc.watchOn?.url ? { label: doc.watchOn.label || '', url: doc.watchOn.url } : null,
     trending: doc.trendingScore,
     addedAt: day(doc.publishedAt ?? doc.createdAt),
     featured: doc.featured,
@@ -47,6 +52,7 @@ export function toSummary(doc, type, extra = {}) {
     kidsCategory: doc.kidsCategory,
     offline: doc.offline || false,
     unlisted: doc.unlisted || false,
+    daily: !!doc.daily?.from,
     ...extra,
   };
 }
@@ -63,6 +69,8 @@ const toEpisode = (e) => ({
   thumbnail: e.thumbnail || null,
   videoKey: e.videoKey,
   videoUrl: e.videoUrl,
+  airDate: e.airDate ? istDate(e.airDate) : null,
+  isNew: !!e.airDate && istDate(e.airDate) === istDate(),
 });
 
 // Season / episode counts and the first episode this viewer may watch, for a list of shows
@@ -105,6 +113,7 @@ export async function listTitles({ type, category, genre, language, year, sort =
     if (!cat) return { items: [], total: 0, page, pages: 1, category: null };
     const f = cat.filter ?? {};
     if (f.industry) q.industry = f.industry;
+    if (f.channel) q.$or = [{ channel: f.channel }, { tags: f.channel }];
     if (f.genres?.length) q.genres = { $in: f.genres };
     if (f.languages?.length) q.languages = { $in: f.languages };
     if (f.yearFrom || f.yearTo) q.year = { ...(f.yearFrom && { $gte: f.yearFrom }), ...(f.yearTo && { $lte: f.yearTo }) };
@@ -148,7 +157,7 @@ export function filterOptions(type) {
 }
 
 export function listCategories(section) {
-  return cached(`cats:${section}`, CACHE_MS, () => Category.find({ section, isActive: true }).sort({ order: 1, name: 1 }).select('name slug sort -_id').lean());
+  return cached(`cats:${section}`, CACHE_MS, () => Category.find({ section, isActive: true }).sort({ order: 1, name: 1 }).select('name slug sort row -_id').lean());
 }
 
 // ---------------------------------------------------------------- single title
@@ -231,14 +240,35 @@ function recommended(pool, seedSlugs) {
     .map((x) => x.t);
 }
 
+// Today's episodes of daily serials, one card per show (opens the episode directly)
+async function todaysEpisodes(pool, maxAge) {
+  const start = istDayStart();
+  const eps = await Episode.find({ airDate: { $gte: start, $lt: new Date(start.getTime() + 86_400_000) }, minAge: { $lte: maxAge } })
+    .select('show seasonNumber number').lean();
+  if (!eps.length) return [];
+  const ids = eps.map((e) => e.show);
+  const shows = (await Promise.all(['tv', 'web-series'].map((t) => TITLE_MODELS[t].find({ _id: { $in: ids } }).select('slug').lean()))).flat();
+  const slugOf = new Map(shows.map((s) => [s._id.toString(), s.slug]));
+  const bySlug = new Map(pool.map((t) => [t.id, t]));
+  return eps
+    .map((e) => {
+      const t = bySlug.get(slugOf.get(e.show.toString()));
+      return t && { ...t, resumePath: `/watch/${t.id}/season-${e.seasonNumber}/episode-${e.number}`, subtitle: `Episode ${e.number} · Today`, badge: 'NEW EPISODE' };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.trending - a.trending);
+}
+
 export async function homeSections(maxAge, seedSlugs = []) {
   const pool = await titlePool(maxAge);
+  const today = await todaysEpisodes(pool, maxAge);
   const byAdded = (a, b) => (b.addedAt ?? '').localeCompare(a.addedAt ?? '');
   const genreRow = (g) => ({ key: `genre-${g.toLowerCase()}`, title: `${g} Picks`, items: pool.filter((t) => t.genres.includes(g)) });
 
   return {
-    hero: pool.filter((t) => t.featured),
+    hero: [...pool.filter((t) => t.spotlight), ...pool.filter((t) => t.featured && !t.spotlight)],
     top10: pool.slice(0, 10),
+    today: { title: "Today's New Episodes", items: today },
     rows: [
       { key: 'trending', title: 'Trending Movies', items: pool.filter((t) => t.type === 'movie').slice(0, 12), link: '/movies' },
       { key: 'tv', title: 'Popular TV Serials', items: pool.filter((t) => t.type === 'tv'), link: '/tv-shows' },

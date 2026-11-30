@@ -72,6 +72,24 @@ export function setProgress(key, time, duration, { flush = false } = {}) {
   else if (!timer) timer = setTimeout(flushPending, PUSH_INTERVAL);
 }
 
+// Remove a whole title (the movie, or every episode of a show) - "✕" on Continue Watching.
+let remover = null;
+export function setProgressRemover(fn) {
+  remover = fn;
+}
+export function removeTitleProgress(contentId) {
+  const all = getAllProgress();
+  Object.keys(all).forEach((key) => {
+    if (key === contentId || key.startsWith(`${contentId}:`)) delete all[key];
+  });
+  [...pending.keys()].forEach((key) => {
+    if (key === contentId || key.startsWith(`${contentId}:`)) pending.delete(key);
+  });
+  writeJSON(storageKey(), all);
+  emit();
+  if (profileId && remover) remover(profileId, contentId).catch(() => {});
+}
+
 export function removeProgress(key) {
   const all = getAllProgress();
   delete all[key];

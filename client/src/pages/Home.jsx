@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import HeroCarousel from '../components/HeroCarousel';
 import ContentRow from '../components/ContentRow';
 import Top10Row from '../components/Top10Row';
@@ -8,6 +8,8 @@ import { getHomeSections, getContinueWatching } from '../services/catalogService
 import { useWatchlist } from '../context/WatchlistContext';
 import useMaturity from '../hooks/useMaturity';
 import useProgressVersion from '../hooks/useProgressVersion';
+import { removeTitleProgress } from '../utils/progressStore';
+import { useToast } from '../context/ToastContext';
 
 export default function Home() {
   const [data, setData] = useState(null);
@@ -16,6 +18,12 @@ export default function Home() {
   const { ids: watchlistIds } = useWatchlist();
   const { maxAge } = useMaturity();
   const progressVersion = useProgressVersion();
+  const toast = useToast();
+  const removeFromContinue = useCallback((item) => {
+    setContinueWatching((list) => list.filter((t) => t.id !== item.id));
+    removeTitleProgress(item.id);
+    toast.info(`${item.title} removed from Continue Watching`);
+  }, [toast]);
 
   // Reload when the watchlist or profile changes so "Recommended For You" stays personal.
   useEffect(() => {
@@ -45,7 +53,8 @@ export default function Home() {
     <div className="pb-8">
       <HeroCarousel items={data.hero} />
       <div className="relative z-10 -mt-10 space-y-2">
-        {continueWatching.length > 0 && <ContentRow title="Continue Watching" items={continueWatching} />}
+        {continueWatching.length > 0 && <ContentRow title="Continue Watching" items={continueWatching} onRemove={removeFromContinue} />}
+        {data.today?.items?.length > 0 && <ContentRow title={data.today.title} items={data.today.items} />}
         <ContentRow title={trending.title} items={trending.items} link={trending.link} />
         <Top10Row items={data.top10} />
         <HomeAdBanner />

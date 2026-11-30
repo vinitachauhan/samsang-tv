@@ -55,6 +55,8 @@ export const deleteHistory = asyncHandler(async (req, res) => {
     return res.json({ success: true, message: 'Removed from history' });
   }
   const profile = await ownProfile(req, req.query.profileId);
-  const r = await WatchHistory.deleteMany({ profile });
+  const filter = { profile };
+  if (req.query.contentId) filter.contentId = String(req.query.contentId).slice(0, 100); // one title, every episode
+  const r = await WatchHistory.deleteMany(filter);
   return res.json({ success: true, message: `${r.deletedCount} entries removed` });
 });

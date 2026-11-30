@@ -62,7 +62,27 @@ export async function connectDB() {
   }
 }
 
+// Local dev only: if we were using a dev database started by ANOTHER process (e.g. a script
+// that ran while the server restarted) and that process exits, start our own and reconnect.
+let closing = false;
+let recovering = false;
+mongoose.connection.on('disconnected', () => {
+  if (closing || recovering || mode !== 'local-dev' || memoryServer) return;
+  recovering = true;
+  setTimeout(async () => {
+    try {
+      if (mongoose.connection.readyState === 1) return; // came back by itself
+      console.warn('[db] Local dev database went away - starting it again');
+      await mongoose.disconnect().catch(() => {});
+      await connectDB();
+    } finally {
+      recovering = false;
+    }
+  }, 3000).unref();
+});
+
 export async function disconnectDB() {
+  closing = true;
   await mongoose.connection.close();
   if (memoryServer) await memoryServer.stop({ doCleanup: false });
 }

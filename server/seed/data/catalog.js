@@ -208,6 +208,24 @@ export const CATALOG = [
     director: 'Dave Fleischer', cast: [], license: 'Public Domain',
     palette: ['#2f86c9', '#0a1d2e'], trending: 62, addedAt: '2026-09-20',
   },
+  // Indian silent classics. Public domain in India (released 1913 / 1918; Dadasaheb Phalke died 1944).
+  // Video: process the archive.org copies with scripts/process-video.js under these keys.
+  {
+    id: 'raja-harishchandra', industry: 'Bollywood', title: 'Raja Harishchandra', type: 'movie', year: 1913, duration: 11, age: 'U',
+    genres: ['Mythology', 'Drama'], languages: ['Silent', 'Hindi'], tags: ['Old Classics'],
+    description: "India's first full-length feature film. The truthful King Harishchandra gives up his kingdom, his family and his freedom to keep his word. (Silent film with Hindi and English intertitles; the surviving reels.)",
+    director: 'Dadasaheb Phalke', cast: ['Dattatraya Damodar Dabke', 'Anna Salunke'],
+    license: 'Public Domain (India) - 1913, Dadasaheb Phalke; copy: archive.org/details/RajaHarishchandra1913 (CC0)',
+    videoKey: 'raja-harishchandra-1913', palette: ['#a0522d', '#1e0f06'], trending: 72, addedAt: '2026-11-30',
+  },
+  {
+    id: 'shri-krishna-janma', industry: 'Bollywood', title: 'Shri Krishna Janma', type: 'movie', year: 1918, duration: 12, age: 'U',
+    genres: ['Mythology', 'Drama'], languages: ['Silent', 'Hindi'], tags: ['Old Classics'],
+    description: 'Dadasaheb Phalke tells the story of the birth of Lord Krishna and his victory over the tyrant king Kansa. (Silent film.)',
+    director: 'Dadasaheb Phalke', cast: ['Mandakini Phalke'],
+    license: 'Public Domain (India) - 1918, Dadasaheb Phalke; copy: archive.org (Public Domain Mark)',
+    videoKey: 'shri-krishna-janma-1918', palette: ['#1e5aa8', '#0a1428'], trending: 70, addedAt: '2026-11-30',
+  },
   {
     id: 'caminandes', industry: 'International', kidsCategory: 'Animated Series', title: 'Caminandes', type: 'tv', year: 2013, seasons: CAMINANDES, age: 'U',
     genres: ['Animation', 'Comedy'], languages: ['No Dialogue'], kids: true,

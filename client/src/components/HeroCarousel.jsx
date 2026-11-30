@@ -54,7 +54,11 @@ export default function HeroCarousel({ items }) {
 
       <div className="mx-auto grid min-h-[78vh] max-w-[1600px] items-center gap-8 px-4 pb-16 pt-10 sm:px-6 md:grid-cols-[1.2fr_1fr] lg:min-h-[82vh]">
         <div key={item.id} className="hero-slide-in max-w-2xl">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-brand-300 sm:text-sm">{BRAND.welcome}</p>
+          {item.spotlight ? (
+            <p className="mb-3 inline-block rounded bg-red-600 px-2.5 py-1 text-xs font-bold uppercase tracking-[0.2em] text-white sm:text-sm">{item.spotlight}</p>
+          ) : (
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-brand-300 sm:text-sm">{BRAND.welcome}</p>
+          )}
           <h1 className="font-display text-4xl font-extrabold leading-[1.05] text-white sm:text-5xl lg:text-7xl">{item.title}</h1>
           <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-slate-300">
             <span className="rounded border border-white/30 px-1.5 py-0.5 text-xs font-semibold">{item.age}</span>

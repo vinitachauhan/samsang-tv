@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import Poster from '../components/Poster';
 import TitleActions from '../components/TitleActions';
@@ -7,27 +7,30 @@ import ContentRow from '../components/ContentRow';
 import EpisodeList from '../components/EpisodeList';
 import TitleReviews from '../components/TitleReviews';
 import ReactionButtons from '../components/ReactionButtons';
+import { TrailerButton, WatchOnButton } from '../components/TrailerAndWatchOn';
 import RestrictedNotice from '../components/RestrictedNotice';
 import { SkeletonBlock } from '../components/Skeleton';
-import NotFound from './NotFound';
+import { ComingSoon, LoadError } from '../components/ComingSoon';
 import { getSimilar, getTitle, isAllowed } from '../services/catalogService';
 import { metaLine } from '../utils/format';
 import useMaturity from '../hooks/useMaturity';
 
 export default function TitleDetail() {
   const { id } = useParams();
-  const initialSeason = Number(useSearchParams()[0].get('season')) || 1;
+  const initialSeason = Number(useSearchParams()[0].get('season')) || null;
   const { maxAge, isKidsProfile } = useMaturity();
-  const [item, setItem] = useState(undefined);
+  const [item, setItem] = useState(undefined); // undefined = loading, null = not found, 'error' = server unreachable
   const [similar, setSimilar] = useState([]);
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
   useEffect(() => {
     setItem(undefined);
     setSimilar([]);
-    getTitle(id).then(setItem).catch(() => setItem(null));
+    getTitle(id).then(setItem).catch(() => setItem('error'));
     getSimilar(id).then(setSimilar).catch(() => {});
     window.scrollTo(0, 0);
-  }, [id, maxAge]);
+  }, [id, maxAge, attempt]);
 
   if (item === undefined) {
     return (
@@ -37,7 +40,8 @@ export default function TitleDetail() {
       </div>
     );
   }
-  if (!item) return <NotFound />;
+  if (item === 'error') return <LoadError onRetry={retry} />;
+  if (!item) return <ComingSoon heading="Coming Soon" message="This title is not available right now." homeIn={5} />;
   if (item.restricted || !isAllowed(item, maxAge)) return <RestrictedNotice isKids={isKidsProfile} />;
 
   return (
@@ -58,6 +62,10 @@ export default function TitleDetail() {
             <div className="mt-6 flex flex-wrap gap-3">
               <TitleActions item={item} />
               <ReactionButtons item={item} />
+            </div>
+            <div className="mt-3 flex flex-wrap gap-3">
+              <TrailerButton item={item} />
+              <WatchOnButton item={item} />
             </div>
             <div className="mt-8">
               <TitleInfo item={item} />

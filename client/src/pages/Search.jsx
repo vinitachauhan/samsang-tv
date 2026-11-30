@@ -9,6 +9,7 @@ import { useAuth } from '../context/AuthContext';
 import useMaturity from '../hooks/useMaturity';
 import { readJSON, writeJSON } from '../utils/storage';
 import { episodeCode, formatDuration } from '../utils/format';
+import { watchPath } from '../utils/paths';
 
 const GUEST_HISTORY = 'stv:searches';
 const TYPES = [['', 'All'], ['movie', 'Movies'], ['tv', 'TV Serials'], ['web-series', 'Web Series']];
@@ -132,7 +133,7 @@ export default function Search() {
       ...suggestions.titles.map((t) => ({ kind: 'title', key: `t-${t.id}`, go: () => navigate(`/title/${t.id}`), item: t })),
       ...suggestions.people.map((p) => ({ kind: 'person', key: `p-${p.name}`, go: () => commit(p.name), item: p })),
       ...suggestions.genres.map((g) => ({ kind: 'genre', key: `g-${g.slug}`, go: () => { setOpen(false); update({ q: '', genre: g.slug }, true); setText(''); setShowFilters(true); }, item: g })),
-      ...suggestions.episodes.map((e) => ({ kind: 'episode', key: `e-${e.showId}-${e.season}-${e.number}`, go: () => navigate(`/watch/${e.showId}?s=${e.season}&e=${e.number}`), item: e })),
+      ...suggestions.episodes.map((e) => ({ kind: 'episode', key: `e-${e.showId}-${e.season}-${e.number}`, go: () => navigate(watchPath(e.showId, e.season, e.number)), item: e })),
     ];
   }, [suggestions]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -303,7 +304,7 @@ export default function Search() {
                   <ul className="grid gap-2 md:grid-cols-2">
                     {result.episodes.map((e) => (
                       <li key={`${e.showId}-${e.season}-${e.number}`}>
-                        <Link to={`/watch/${e.showId}?s=${e.season}&e=${e.number}`} className="flex items-center gap-3 rounded-lg bg-white/[0.03] p-3 hover:bg-white/[0.07]">
+                        <Link to={watchPath(e.showId, e.season, e.number)} className="flex items-center gap-3 rounded-lg bg-white/[0.03] p-3 hover:bg-white/[0.07]">
                           <ListVideo size={18} className="text-brand-300" />
                           <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-white">{e.title}</span><span className="text-xs text-slate-400">{e.showTitle} · {episodeCode(e.season, e.number)} · {formatDuration(e.duration)}</span></span>
                         </Link>

@@ -44,6 +44,18 @@ describe('watchlist & reactions', () => {
     const other = await makeUser();
     assert.equal((await api().get(`/api/watch-history?profileId=${s.profileId}`).set(auth(other))).status, 404);
   });
+
+  test('watch history: remove one title (all its episodes) from Continue Watching', async () => {
+    const s = await makeUser();
+    const save = (b) => api().post('/api/watch-history').set(auth(s)).send({ profileId: s.profileId, position: 60, duration: 600, ...b }).expect(200);
+    await save({ contentId: 'superman-1941', season: 1, episode: 1 });
+    await save({ contentId: 'superman-1941', season: 1, episode: 2 });
+    await save({ contentId: 'sintel' });
+    const r = await api().delete(`/api/watch-history?profileId=${s.profileId}&contentId=superman-1941`).set(auth(s)).expect(200);
+    assert.match(r.body.message, /^2 entries removed/);
+    const left = await api().get(`/api/watch-history?profileId=${s.profileId}`).set(auth(s));
+    assert.deepEqual(left.body.data.items.map((i) => i.contentId), ['sintel']);
+  });
 });
 
 describe('notifications', () => {

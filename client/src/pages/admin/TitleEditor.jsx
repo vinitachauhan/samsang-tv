@@ -19,6 +19,7 @@ const EMPTY = {
   genres: [], languages: [], director: '', cast: '', license: '', image: '', banner: '', palette: ['#1d6ff2', '#0b1222'],
   featured: false, kids: false, kidsCategory: '', trendingScore: 50, status: 'draft', unlisted: false,
   durationMin: '', videoKey: '', videoUrl: '', offline: false, downloadUrl: '',
+  trailerUrl: '', watchOnLabel: '', watchOnUrl: '',
 };
 
 // Options for dropdowns: genres, languages, kids categories, ready videos
@@ -60,7 +61,8 @@ export default function TitleEditor({ type }) {
     setForm({
       ...EMPTY, ...t,
       cast: (t.cast ?? []).join(', '), kidsCategory: t.kidsCategory ?? '', videoKey: t.videoKey ?? '', videoUrl: t.videoUrl ?? '',
-      downloadUrl: t.downloadUrl ?? '', durationMin: t.durationMin ?? '', palette: t.palette?.length === 2 ? t.palette : EMPTY.palette,
+      downloadUrl: t.downloadUrl ?? '', durationMin: t.durationMin ?? '',
+      trailerUrl: t.trailerUrl ?? '', watchOnLabel: t.watchOn?.label ?? '', watchOnUrl: t.watchOn?.url ?? '', palette: t.palette?.length === 2 ? t.palette : EMPTY.palette,
     });
   }, [type, id]);
 
@@ -86,6 +88,7 @@ export default function TitleEditor({ type }) {
       image: form.image, banner: form.banner, palette: form.palette, featured: form.featured, kids: form.kids,
       kidsCategory: form.kids && form.kidsCategory ? form.kidsCategory : null, trendingScore: Number(form.trendingScore) || 0,
       status: form.status, unlisted: form.unlisted,
+      trailerUrl: form.trailerUrl.trim(), watchOn: { label: form.watchOnLabel.trim(), url: form.watchOnUrl.trim() },
     };
     if (type === 'movie') {
       Object.assign(body, {
@@ -154,6 +157,9 @@ export default function TitleEditor({ type }) {
           {field('director', 'Director')}
           {field('cast', 'Cast', { hint: 'Separate with commas' })}
           {field('license', 'Licence *', { className: 'md:col-span-2', hint: 'E.g. "CC BY 4.0 - Blender Foundation", "Public Domain" or your licence agreement', input: { required: true } })}
+          {field('trailerUrl', 'Official trailer (YouTube)', { className: 'md:col-span-2', hint: "Only the rights holder's official upload. Without a link, the title page offers a YouTube search.", input: { type: 'url', placeholder: 'https://www.youtube.com/watch?v=...' } })}
+          {field('watchOnLabel', 'Full title streams on', { hint: 'E.g. JioHotstar, Netflix', input: { placeholder: 'JioHotstar' } })}
+          {field('watchOnUrl', 'Link to that service', { input: { type: 'url', placeholder: 'https://...' } })}
         </Card>
 
         <Card className="grid gap-4 p-5 md:grid-cols-2">

@@ -3,13 +3,14 @@ import { Play, Plus, Check, Info } from 'lucide-react';
 import { useWatchlist } from '../context/WatchlistContext';
 import useMaturity from '../hooks/useMaturity';
 import { episodeList } from '../services/catalogService';
+import { watchPath } from '../utils/paths';
 
 // Movies play directly; shows start at the first episode this profile may watch.
 export function playPath(item, maxAge) {
-  if (item.type === 'movie') return `/watch/${item.id}`;
+  if (item.type === 'movie') return watchPath(item.id);
   // Detail payloads have seasons; list payloads carry the first allowed episode from the server
   const first = item.seasons ? episodeList(item, maxAge)[0] : item.firstEpisode;
-  return first ? `/watch/${item.id}?s=${first.season}&e=${first.number}` : `/title/${item.id}`;
+  return first ? watchPath(item.id, first.season, first.number) : `/title/${item.id}`;
 }
 
 // Play / Watchlist / More Info buttons shared by the hero, quick-view modal and detail page.

@@ -4,7 +4,7 @@ import { ChevronRight } from 'lucide-react';
 import ContentCard from './ContentCard';
 import HorizontalScroller from './HorizontalScroller';
 
-function ContentRow({ title, items, link, empty }) {
+function ContentRow({ title, items, link, empty, onRemove }) {
   if (!items.length && !empty) return null;
 
   return (
@@ -20,7 +20,7 @@ function ContentRow({ title, items, link, empty }) {
       {items.length ? (
         <HorizontalScroller label={title}>
           {items.map((item) => (
-            <ContentCard key={item.id} item={item} />
+            <ContentCard key={item.id} item={item} onRemove={onRemove} />
           ))}
         </HorizontalScroller>
       ) : (

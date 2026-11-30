@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import FilterBar from '../../components/browse/FilterBar';
 import ContentGrid, { GridSkeleton } from '../../components/browse/ContentGrid';
+import ContentRow from '../../components/ContentRow';
 import { browse, getFilters } from '../../services/catalogService';
 import useMaturity from '../../hooks/useMaturity';
 
@@ -19,6 +20,7 @@ export default function BrowsePage({ type, title, subtitle, emptyText }) {
   const [result, setResult] = useState(null); // { items (all pages so far), total, page, pages }
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(false);
+  const [rows, setRows] = useState([]); // categories marked "row", shown above the grid on the unfiltered page
 
   const params = useMemo(() => Object.fromEntries(FILTER_KEYS.map((k) => [k, searchParams.get(k) || ''])), [searchParams]);
   const categories = useMemo(() => [{ slug: 'all', name: 'All' }, ...options.categories], [options.categories]);
@@ -27,6 +29,16 @@ export default function BrowsePage({ type, title, subtitle, emptyText }) {
   useEffect(() => {
     getFilters(type).then(setOptions).catch(() => setOptions(EMPTY_OPTIONS));
   }, [type]);
+
+  const rowCats = useMemo(() => options.categories.filter((c) => c.row), [options.categories]);
+  useEffect(() => {
+    let alive = true;
+    Promise.all(rowCats.map((c) => browse({ type, category: c.slug, page: 1, pageSize: 20 }).then((r) => ({ ...c, items: r.items })).catch(() => null)))
+      .then((list) => alive && setRows(list.filter((r) => r?.items.length)));
+    return () => {
+      alive = false;
+    };
+  }, [type, rowCats, maxAge]);
 
   // First page whenever filters / profile change
   useEffect(() => {
@@ -66,6 +78,11 @@ export default function BrowsePage({ type, title, subtitle, emptyText }) {
       <div className="mt-6">
         <FilterBar categories={categories} params={params} options={options} onChange={update} onReset={reset} total={result?.total ?? 0} />
       </div>
+      {!filtered && !params.sort && rows.length > 0 && (
+        <div className="-mx-4 mt-6 space-y-2 sm:-mx-6">
+          {rows.map((r) => <ContentRow key={r.slug} title={r.name} items={r.items} link={`?category=${r.slug}`} />)}
+        </div>
+      )}
       <div className="mt-6">
         {error && <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-6 text-center text-sm text-red-300">Could not load content. Please refresh the page.</p>}
         {!error && (result ? (

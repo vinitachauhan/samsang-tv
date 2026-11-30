@@ -54,7 +54,7 @@ test.describe('guest', () => {
   test('kids zone is separate and bright', async ({ page }) => {
     await page.goto('/kids');
     await expect(page.getByRole('heading', { name: /Kids Zone/ })).toBeVisible();
-    await expect(page.locator('section[aria-label="Cartoons"] a[href^="/title/"]').first()).toBeVisible();
+    await expect(page.locator('section[aria-label="Cartoons"] a[href^="/title/"], section[aria-label="Cartoons"] a[href^="/watch/"]').first()).toBeVisible();
   });
 
   test('protected pages redirect to login', async ({ page }) => {
@@ -73,10 +73,10 @@ test.describe('logged-in viewer', () => {
     await page.getByRole('button', { name: 'Watchlist', exact: true }).click();
     await expect(page.getByText(/added to watchlist/)).toBeVisible();
     await page.goto('/watchlist');
-    await expect(page.locator('main a[href="/title/charade"]')).toBeVisible();
-    await page.locator('main a[href="/title/charade"]').hover();
+    await expect(page.locator('main a[href="/watch/charade"]')).toBeVisible();
+    await page.locator('main a[href="/watch/charade"]').hover();
     await page.getByRole('button', { name: 'Remove Charade from watchlist' }).click();
-    await expect(page.locator('main a[href="/title/charade"]')).toHaveCount(0);
+    await expect(page.locator('main a[href="/watch/charade"]')).toHaveCount(0);
   });
 
   test('like toggles and shows in Account → Liked Videos', async ({ page }) => {

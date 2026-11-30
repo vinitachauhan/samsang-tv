@@ -6,6 +6,8 @@ import { isHttpsUrl, isSafeAppPath } from '../utils/safeLink.js';
 const slug = z.string().trim().toLowerCase().regex(/^[a-z0-9][a-z0-9-]{0,99}$/, 'Slugs may only contain a-z, 0-9 and -');
 // https URLs, or paths served by this API (/uploads/..., /media/...)
 const url = z.string().trim().max(1000).refine((v) => v === '' || isHttpsUrl(v) || (/^\/(uploads|media)\//.test(v) && isSafeAppPath(v)), 'An https:// URL is required');
+// Official trailers must be YouTube links
+const youTube = z.string().trim().max(300).refine((v) => v === '' || /^https:\/\/(www\.|m\.)?(youtube\.com\/(watch\?v=|embed\/|shorts\/)|youtu\.be\/)[\w-]{11}/.test(v), 'Use a YouTube link, e.g. https://www.youtube.com/watch?v=...');
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 const year = z.coerce.number().int().min(1880).max(2100);
 const age = z.enum(Object.keys(AGE_RATINGS));
@@ -31,6 +33,8 @@ const titleBase = {
   trendingScore: z.coerce.number().min(0).max(1000).optional(),
   status: z.enum(['draft', 'pending', 'published']).optional(),
   unlisted: z.boolean().optional(),
+  trailerUrl: youTube.optional(),
+  watchOn: z.object({ label: z.string().trim().max(40), url }).partial().optional(),
 };
 
 export const movieSchema = z.object({

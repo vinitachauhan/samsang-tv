@@ -8,4 +8,4 @@ const apiOrigin = (() => {
   }
 })();
 
-export const mediaUrl = (path) => (!path ? '' : /^https?:\/\//.test(path) ? path : `${apiOrigin}${path}`);
+export const mediaUrl = (path) => (!path ? '' : /^(?:https?:\/\/|data:image\/)/.test(path) ? path : `${apiOrigin}${path}`);

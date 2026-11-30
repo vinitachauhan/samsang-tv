@@ -43,6 +43,7 @@ const categorySchema = new mongoose.Schema(
     section: { type: String, enum: SECTIONS, required: true },
     filter: {
       industry: { type: String, maxlength: 40 },
+      channel: { type: String, maxlength: 60 },
       genres: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Genre' }],
       languages: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Language' }],
       yearFrom: Number,
@@ -50,6 +51,7 @@ const categorySchema = new mongoose.Schema(
     },
     sort: { type: String, enum: ['trending', 'newest', 'year-desc', 'year-asc', 'title', null], default: null },
     order: { type: Number, default: 0 },
+    row: { type: Boolean, default: false }, // also shown as a row on the section page
     isActive: { type: Boolean, default: true },
   },
   { timestamps: true },

@@ -2,6 +2,7 @@ import { api } from './api';
 import { ageOf } from '../data/taxonomy';
 import { readJSON, KEYS } from '../utils/storage';
 import { getAllProgress } from '../utils/progressStore';
+import { watchPath } from '../utils/paths';
 
 // All catalog data now comes from the REST API (MongoDB). The server applies the active
 // profile's parental controls (X-Profile-Id header), so lists never contain blocked titles.
@@ -72,7 +73,7 @@ export async function getContinueWatching() {
       const t = byId.get(id);
       if (!t) return null;
       const m = p.epPart?.match(/^s(\d+)e(\d+)$/);
-      return { ...t, progress: p.time / p.duration, resumePath: m ? `/watch/${id}?s=${m[1]}&e=${m[2]}` : `/watch/${id}` };
+      return { ...t, progress: p.time / p.duration, resumePath: m ? watchPath(id, m[1], m[2]) : watchPath(id) };
     })
     .filter(Boolean);
 }
